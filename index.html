@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MPI: Pengenalan Perangkat Digital</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f3f4f6;
+            overflow-x: hidden;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+        
+        .slide-up {
+            animation: slideUp 0.6s ease-out forwards;
+        }
+
+        .bounce-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #3b82f6; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #2563eb; }
+
+        .hidden-section { display: none; }
+        
+        /* Interactive Animations */
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(3deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+        
+        .floating-icon {
+            animation: float 5s ease-in-out infinite;
+        }
+        
+        .floating-icon:hover {
+            animation-play-state: paused;
+            filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.9));
+            cursor: pointer;
+            transform: scale(1.15);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .interactive-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .interactive-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 25px -5px rgba(59, 130, 246, 0.4), 0 10px 10px -5px rgba(59, 130, 246, 0.2);
+        }
+
+        /* Chatbot Styles */
+        #ai-chatbot-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+            width: 350px;
+            max-width: calc(100vw - 40px);
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            display: flex;
+            flex-direction: column;
+            background-color: white;
+            transition: all 0.3s ease-in-out;
+            transform-origin: bottom right;
+        }
+
+        #ai-chatbot-container.minimized {
+            transform: scale(0);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #ai-chatbot-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 101;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s, background 0.3s;
+        }
+
+        #ai-chatbot-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        #ai-chatbot-toggle.open {
+            background: #ef4444;
+            transform: rotate(90deg);
+        }
+
+        .chat-message {
+            margin-bottom: 1rem;
+            max-width: 85%;
+            padding: 0.75rem 1rem;
+            border-radius: 1rem;
+            font-size: 0.875rem;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .chat-message.user {
+            background-color: #3b82f6;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 0.25rem;
+        }
+
+        .chat-message.ai {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            align-self: flex-start;
+            border-bottom-left-radius: 0.25rem;
+        }
+
+        .typing-indicator span {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background-color: #9ca3af;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: typing 1.4s infinite ease-in-out both;
+        }
+
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="text-gray-800 flex flex-col min-h-screen">
+
+    <nav class="bg-blue-600 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-2 font-bold text-xl tracking-wider cursor-pointer" onclick="showSection('beranda')">
+                    <i class="fas fa-desktop text-yellow-300 animate-pulse"></i> MPI LitNum
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <button onclick="showSection('beranda')" class="nav-btn px-3 py-2 rounded-md text-sm font-medium hover:bg-blue-500 transition-colors"><i class="fas fa-home mr-1"></i> Beranda</button>
+                        <button onclick="checkPreTestBeforeMateri()" class="nav-btn px-3 py-2 rounded-md text-sm font-medium hover:bg-blue-500 transition-colors"><i class="fas fa-book-open mr-1"></i> Materi</button>
+                        <button onclick="showSection('quiz')" class="nav-btn px-3 py-2 rounded-md text-sm font-medium hover:bg-blue-500 transition-colors"><i class="fas fa-gamepad mr-1"></i> Games / Quiz</button>
+                        <button onclick="showSection('posttest')" class="nav-btn px-3 py-2 rounded-md text-sm font-medium bg-yellow-500 text-blue-900 hover:bg-yellow-400 transition-colors"><i class="fas fa-award mr-1"></i> Asesmen Akhir</button>
+                    </div>
+                </div>
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center">
+                    <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="text-white hover:text-gray-300 focus:outline-none">
+                        <i class="fas fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-blue-700">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <button onclick="showSection('beranda'); document.getElementById('mobile-menu').classList.add('hidden')" class="block px-3 py-2 rounded-md text-base font-medium text-white w-full text-left"><i class="fas fa-home mr-2"></i>Beranda</button>
+                <button onclick="checkPreTestBeforeMateri(); document.getElementById('mobile-menu').classList.add('hidden')" class="block px-3 py-2 rounded-md text-base font-medium text-white w-full text-left"><i class="fas fa-book-open mr-2"></i>Materi</button>
+                <button onclick="showSection('quiz'); document.getElementById('mobile-menu').classList.add('hidden')" class="block px-3 py-2 rounded-md text-base font-medium text-white w-full text-left"><i class="fas fa-gamepad mr-2"></i>Games</button>
+                <button onclick="showSection('posttest'); document.getElementById('mobile-menu').classList.add('hidden')" class="block px-3 py-2 rounded-md text-base font-medium text-yellow-300 w-full text-left"><i class="fas fa-award mr-2"></i>Asesmen Akhir</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow flex flex-col items-center p-4 md:p-8 w-full max-w-7xl mx-auto">
+        
+        <!-- SECTION: BERANDA -->
+        <section id="beranda" class="w-full slide-up">
+            <div class="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-3xl p-8 md:p-12 text-white shadow-2xl mb-8 relative overflow-hidden group">
+                <!-- Latar Belakang Animasi Gelembung / Cahaya -->
+                <div class="absolute inset-0 overflow-hidden pointer-events-none">
+                    <div class="absolute -top-10 -left-10 w-40 h-40 bg-white opacity-10 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-700"></div>
+                    <div class="absolute top-20 right-10 w-60 h-60 bg-blue-400 opacity-20 rounded-full blur-3xl group-hover:translate-x-10 transition-transform duration-700"></div>
+                </div>
+
+                <!-- Elemen Floating Interaktif -->
+                <div class="absolute top-0 right-0 h-full w-1/2 hidden md:block z-10">
+                    <div class="absolute top-10 right-24 text-6xl text-white opacity-90 floating-icon tooltip-trigger" style="animation-delay: 0s;">
+                        <i class="fas fa-desktop"></i>
+                    </div>
+                    <div class="absolute top-40 right-10 text-5xl text-yellow-300 opacity-90 floating-icon tooltip-trigger" style="animation-delay: 1.5s;">
+                        <i class="fas fa-microchip"></i>
+                    </div>
+                    <div class="absolute bottom-16 right-32 text-7xl text-blue-200 opacity-80 floating-icon tooltip-trigger" style="animation-delay: 0.7s;">
+                        <i class="fas fa-satellite-dish"></i>
+                    </div>
+                    <div class="absolute bottom-8 right-12 text-4xl text-green-300 opacity-90 floating-icon tooltip-trigger" style="animation-delay: 2s;">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                </div>
+
+                <div class="relative z-20 md:w-2/3">
+                    <span class="bg-yellow-400 text-blue-900 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide shadow-sm">Bimtek Digitalisasi</span>
+                    <h1 class="text-3xl md:text-5xl font-bold mt-4 mb-4 leading-tight">Pengenalan Fitur & Pengoperasian Perangkat Digital Sekolah</h1>
+                    <p class="text-blue-100 text-lg mb-8">Papan Interaktif Digital (PID), Laptop, HDD, dan Integrasinya untuk Literasi dan Numerasi.</p>
+                    <button onclick="showSection('pretest')" class="bg-white text-blue-600 font-bold py-3 px-8 rounded-full shadow-lg hover:bg-gray-100 transform transition hover:scale-105 animate-bounce">
+                        Mulai Asesmen Awal <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 mb-8">
+                <div class="glass-panel p-6 rounded-2xl shadow-md interactive-card border-t-4 border-blue-500 cursor-pointer group">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="bg-blue-100 p-3 rounded-full text-blue-600 transform transition-transform group-hover:rotate-12 group-hover:scale-110 duration-300"><i class="fas fa-bullseye text-2xl"></i></div>
+                        <h2 class="text-2xl font-bold text-gray-800">Tujuan Pembelajaran</h2>
+                    </div>
+                    <p class="text-gray-600 text-justify">Peserta mampu mengenali jenis dan fungsi, mengoperasikan fitur dasar PID, laptop, dan HDD, melakukan perawatan serta troubleshooting sederhana, dan memanfaatkannya secara aman untuk mendukung pembelajaran yang interaktif dan bermakna.</p>
+                </div>
+                <div class="glass-panel p-6 rounded-2xl shadow-md interactive-card border-t-4 border-indigo-500 cursor-pointer group">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="bg-indigo-100 p-3 rounded-full text-indigo-600 transform transition-transform group-hover:scale-110 duration-300"><i class="fas fa-list-check text-2xl"></i></div>
+                        <h2 class="text-2xl font-bold text-gray-800">Indikator Hasil Belajar</h2>
+                    </div>
+                    <ul class="space-y-2 text-gray-600">
+                        <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Mengenali perangkat digital sekolah.</li>
+                        <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Mampu mengoperasikan PID dan Laptop.</li>
+                        <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Menerapkan SOP pemeliharaan & perawatan.</li>
+                        <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Integrasi teknologi dalam Literasi & Numerasi.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="pretest" class="w-full hidden-section slide-up">
+            <div class="bg-white rounded-3xl shadow-xl p-8 max-w-3xl mx-auto border-t-8 border-yellow-400">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold text-gray-800">Asesmen Awal (Pre-Test)</h2>
+                    <p class="text-gray-500 mt-2">Mari uji pengetahuan dasar Anda sebelum memulai materi.</p>
+                </div>
+                
+                <div id="pretest-container" class="space-y-6">
+                    <!-- Pertanyaan dirender via JS -->
+                </div>
+
+                <div class="mt-8 text-center">
+                    <button onclick="submitPreTest()" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-full shadow-lg hover:bg-blue-700 transition-all">
+                        Kirim Jawaban & Lanjut ke Materi <i class="fas fa-paper-plane ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="materi" class="w-full hidden-section fade-in">
+            <div class="flex flex-col md:flex-row gap-6">
+                <!-- Sidebar Navigasi Materi -->
+                <div class="w-full md:w-1/4 bg-white rounded-2xl shadow-md p-4 h-fit sticky top-20">
+                    <h3 class="font-bold text-lg mb-4 text-gray-800 border-b pb-2">Sub Materi</h3>
+                    <ul class="space-y-2">
+                        <li>
+                            <button onclick="changeMateri(1)" id="btn-mat-1" class="w-full text-left px-4 py-3 rounded-lg bg-blue-50 text-blue-700 font-semibold transition-colors"><i class="fas fa-tv mr-2"></i> 1. Pengenalan PID & Laptop</button>
+                        </li>
+                        <li>
+                            <button onclick="changeMateri(2)" id="btn-mat-2" class="w-full text-left px-4 py-3 rounded-lg text-gray-600 hover:bg-gray-50 transition-colors"><i class="fas fa-tools mr-2"></i> 2. Pengelolaan & Perawatan</button>
+                        </li>
+                        <li>
+                            <button onclick="changeMateri(3)" id="btn-mat-3" class="w-full text-left px-4 py-3 rounded-lg text-gray-600 hover:bg-gray-50 transition-colors"><i class="fas fa-network-wired mr-2"></i> 3. Integrasi Pembelajaran</button>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Konten Materi Utama -->
+                <div class="w-full md:w-3/4 bg-white rounded-2xl shadow-md p-6 md:p-10 relative">
+                    
+                    <!-- Materi 1 -->
+                    <div id="materi-1" class="materi-content slide-up">
+                        <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded border border-blue-400">Sub Materi 1</span>
+                        <h2 class="text-3xl font-bold text-gray-800 mt-2 mb-6">Pengenalan Papan Interaktif Digital (PID)</h2>
+                        
+                        <!-- Gambar Interaktif Animasi PID -->
+                        <div class="relative bg-gradient-to-br from-gray-900 to-blue-950 rounded-2xl p-6 md:p-10 mb-8 flex justify-center items-center overflow-hidden group shadow-xl cursor-crosshair">
+                            <!-- Background efek partikel -->
+                            <div class="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-blue-300 via-transparent to-transparent group-hover:opacity-40 transition-opacity duration-700"></div>
+                            
+                            <!-- SVG Interaktif (Pure Code) -->
+                            <svg class="w-full max-w-[350px] h-auto z-10 transform transition-all duration-700 group-hover:scale-110 group-hover:-rotate-2 drop-shadow-[0_15px_15px_rgba(0,0,0,0.5)]" viewBox="0 0 240 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Kaki/Stand -->
+                                <path d="M70 160 L90 110 L150 110 L170 160" stroke="#6b7280" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                                <line x1="90" y1="135" x2="150" y2="135" stroke="#4b5563" stroke-width="4" stroke-linecap="round"/>
+                                <circle cx="70" cy="160" r="4" fill="#374151"/>
+                                <circle cx="170" cy="160" r="4" fill="#374151"/>
+                                
+                                <!-- Frame Layar -->
+                                <rect x="20" y="20" width="200" height="110" rx="6" fill="#1f2937" stroke="#374151" stroke-width="4"/>
+                                <rect x="20" y="115" width="200" height="15" rx="2" fill="#111827"/>
+                                
+                                <!-- Layar Dalam -->
+                                <rect x="24" y="24" width="192" height="102" rx="2" fill="#030712"/>
+                                
+                                <!-- Konten Layar (Beranimasi) -->
+                                <!-- Bola Glowing -->
+                                <circle cx="120" cy="75" r="25" fill="url(#screenGrad)" class="animate-pulse" style="animation-duration: 2.5s;"/>
+                                <!-- Gelombang Suara / Sinyal -->
+                                <path d="M50 90 Q 120 20 190 90" stroke="#3b82f6" stroke-width="3" fill="none" stroke-linecap="round" class="animate-bounce" style="animation-duration: 4s;"/>
+                                <path d="M70 100 Q 120 60 170 100" stroke="#60a5fa" stroke-width="2" fill="none" stroke-linecap="round" class="animate-bounce" style="animation-duration: 3s; animation-delay: 0.5s;"/>
+                                
+                                <!-- Pena Stylus Mengambang -->
+                                <g class="floating-icon" style="animation-duration: 3.5s;">
+                                    <rect x="200" y="40" width="4" height="35" rx="2" fill="#d1d5db"/>
+                                    <path d="M200 75 L202 82 L204 75 Z" fill="#9ca3af"/>
+                                </g>
+
+                                <defs>
+                                    <radialGradient id="screenGrad" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
+                                        <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.9"/>
+                                        <stop offset="70%" stop-color="#1d4ed8" stop-opacity="0.3"/>
+                                        <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+                                    </radialGradient>
+                                </defs>
+                            </svg>
+
+                            <!-- Titik Interaksi Hover (Pulse Dots) -->
+                            <div class="absolute top-1/4 left-1/4 group-hover:scale-150 transition-transform duration-500">
+                                <div class="w-3 h-3 bg-yellow-400 rounded-full animate-ping absolute opacity-75"></div>
+                                <div class="w-3 h-3 bg-yellow-500 rounded-full relative z-20 shadow-[0_0_10px_#eab308]"></div>
+                            </div>
+
+                            <div class="absolute bottom-1/3 right-1/4 group-hover:scale-150 transition-transform duration-500">
+                                <div class="w-3 h-3 bg-green-400 rounded-full animate-ping absolute opacity-75" style="animation-delay: 1s"></div>
+                                <div class="w-3 h-3 bg-green-500 rounded-full relative z-20 shadow-[0_0_10px_#22c55e]"></div>
+                            </div>
+                            
+                            <!-- Tooltip Text -->
+                            <div class="absolute bottom-4 opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-500 text-white font-medium text-sm z-10 bg-black/60 backdrop-blur-sm px-6 py-2 rounded-full border border-white/20">
+                                <i class="fas fa-hand-sparkles mr-2 text-yellow-300"></i> Visualisasi PID Interaktif
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gradient-to-r from-gray-50 to-gray-100 p-6 rounded-xl border border-gray-200 mb-6">
+                            <h4 class="font-bold text-xl text-blue-600 mb-4">Fitur Utama Papan Interaktif Digital (PID)</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="flex items-start gap-3">
+                                    <div class="bg-blue-500 text-white p-2 rounded-lg"><i class="fas fa-hand-pointer"></i></div>
+                                    <div>
+                                        <h5 class="font-bold text-sm">Layar Sentuh Interaktif</h5>
+                                        <p class="text-xs text-gray-600">Menulis, menggambar, dan menghapus langsung di layar (mendukung Stylus).</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-3">
+                                    <div class="bg-purple-500 text-white p-2 rounded-lg"><i class="fas fa-eye"></i></div>
+                                    <div>
+                                        <h5 class="font-bold text-sm">Visual 4K & Eye Care</h5>
+                                        <p class="text-xs text-gray-600">Resolusi 4K Ultra HD dan tersertifikasi Low Blue Light untuk kesehatan mata.</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-3">
+                                    <div class="bg-green-500 text-white p-2 rounded-lg"><i class="fab fa-android"></i></div>
+                                    <div>
+                                        <h5 class="font-bold text-sm">Sistem Operasi</h5>
+                                        <p class="text-xs text-gray-600">Android 13 dengan RAM 16GB, memori 256GB. Sangat responsif.</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-3">
+                                    <div class="bg-red-500 text-white p-2 rounded-lg"><i class="fas fa-wifi"></i></div>
+                                    <div>
+                                        <h5 class="font-bold text-sm">Konektivitas</h5>
+                                        <p class="text-xs text-gray-600">WiFi 6 Ganda (bisa jadi router), Bluetooth, Screen Mirroring tanpa kabel.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h3 class="text-xl font-bold text-gray-800 mt-6 mb-3">Fungsi PID dalam Pembelajaran</h3>
+                        <ul class="list-disc pl-5 space-y-2 text-gray-700 mb-8">
+                            <li>Menampilkan bahan ajar digital (video, PPT, simulasi).</li>
+                            <li>Memberi anotasi (coretan) langsung pada teks/gambar.</li>
+                            <li>Mendukung diskusi interaktif dengan screen sharing dari HP/Laptop siswa.</li>
+                        </ul>
+
+                        <div class="text-right">
+                            <button onclick="showSection('quiz'); initGame1();" class="bg-indigo-600 text-white font-semibold py-2 px-6 rounded-full hover:bg-indigo-700 transition shadow">Mainkan Asesmen Tengah 1 <i class="fas fa-play ml-1"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Materi 2 -->
+                    <div id="materi-2" class="materi-content hidden-section slide-up">
+                        <span class="bg-green-100 text-green-800 text-xs font-semibold px-2.5 py-0.5 rounded border border-green-400">Sub Materi 2</span>
+                        <h2 class="text-3xl font-bold text-gray-800 mt-2 mb-6">Pengelolaan, Perawatan, & Troubleshooting</h2>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div class="border-l-4 border-red-500 pl-4">
+                                <h4 class="font-bold text-lg text-gray-800 mb-2"><i class="fas fa-ban text-red-500 mr-2"></i> Larangan Perawatan</h4>
+                                <ul class="list-disc pl-5 text-sm text-gray-600 space-y-1">
+                                    <li>Jangan semprotkan cairan langsung ke layar.</li>
+                                    <li>Hindari alkohol keras atau amonia.</li>
+                                    <li>Jangan pakai tisu kasar (gunakan kain microfiber).</li>
+                                    <li>Jangan matikan paksa dari cabut kabel (gunakan shutdown).</li>
+                                </ul>
+                            </div>
+                            <div class="border-l-4 border-green-500 pl-4">
+                                <h4 class="font-bold text-lg text-gray-800 mb-2"><i class="fas fa-check-circle text-green-500 mr-2"></i> Anjuran Perawatan</h4>
+                                <ul class="list-disc pl-5 text-sm text-gray-600 space-y-1">
+                                    <li>Matikan alat saat dibersihkan.</li>
+                                    <li>Gunakan UPS/Stabilizer untuk jaga arus listrik.</li>
+                                    <li>Update sistem operasi & antivirus rutin.</li>
+                                    <li>Pastikan ventilasi laptop/PID tidak tertutup.</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <h3 class="text-xl font-bold text-gray-800 mt-6 mb-3">Troubleshooting Dasar</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left text-gray-500 border border-gray-200">
+                                <thead class="text-xs text-gray-700 bg-gray-50">
+                                    <tr>
+                                        <th scope="col" class="px-6 py-3 border-b">Masalah</th>
+                                        <th scope="col" class="px-6 py-3 border-b">Solusi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="bg-white border-b">
+                                        <td class="px-6 py-4 font-medium text-gray-900">Layar Sentuh (PID) tidak merespon</td>
+                                        <td class="px-6 py-4">Bersihkan layar, restart IFP, tutup aplikasi berat, kalibrasi.</td>
+                                    </tr>
+                                    <tr class="bg-white">
+                                        <td class="px-6 py-4 font-medium text-gray-900">Mirroring HP ke PID tidak muncul</td>
+                                        <td class="px-6 py-4">Pastikan terhubung di jaringan Wi-Fi yang SAMA.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="text-right mt-8">
+                            <button onclick="showSection('quiz'); initGame2();" class="bg-indigo-600 text-white font-semibold py-2 px-6 rounded-full hover:bg-indigo-700 transition shadow">Mainkan Asesmen Tengah 2 <i class="fas fa-play ml-1"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Materi 3 -->
+                    <div id="materi-3" class="materi-content hidden-section slide-up">
+                        <span class="bg-yellow-100 text-yellow-800 text-xs font-semibold px-2.5 py-0.5 rounded border border-yellow-400">Sub Materi 3</span>
+                        <h2 class="text-3xl font-bold text-gray-800 mt-2 mb-6">Integrasi Pembelajaran LitNum</h2>
+                        
+                        <p class="text-gray-700 mb-4">Digitalisasi pembelajaran bertujuan menyiapkan Gen Z & Alpha menghadapi <strong>Society 5.0</strong> (AI, IoT, Big Data). Teknologi bukan sekadar gaya, melainkan akselerator.</p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+                            <div class="bg-blue-50 p-4 rounded-xl border border-blue-100 bounce-hover">
+                                <div class="text-blue-600 text-2xl mb-2"><i class="fas fa-book-reader"></i></div>
+                                <h4 class="font-bold text-gray-800">Literasi</h4>
+                                <p class="text-sm text-gray-600">Akses e-book, jurnal digital, platform menulis kolaboratif. Mengasah filter informasi online.</p>
+                            </div>
+                            <div class="bg-green-50 p-4 rounded-xl border border-green-100 bounce-hover">
+                                <div class="text-green-600 text-2xl mb-2"><i class="fas fa-calculator"></i></div>
+                                <h4 class="font-bold text-gray-800">Numerasi</h4>
+                                <p class="text-sm text-gray-600">Simulasi interaktif, visualisasi data kompleks, dan aplikasi perhitungan untuk pecahkan masalah praktis.</p>
+                            </div>
+                            <div class="bg-purple-50 p-4 rounded-xl border border-purple-100 bounce-hover">
+                                <div class="text-purple-600 text-2xl mb-2"><i class="fas fa-flask"></i></div>
+                                <h4 class="font-bold text-gray-800">Sains</h4>
+                                <p class="text-sm text-gray-600">Eksplorasi fenomena alam lewat laboratorium virtual dan video eksperimen yang aman.</p>
+                            </div>
+                            <div class="bg-orange-50 p-4 rounded-xl border border-orange-100 bounce-hover">
+                                <div class="text-orange-600 text-2xl mb-2"><i class="fas fa-robot"></i></div>
+                                <h4 class="font-bold text-gray-800">Teknologi</h4>
+                                <p class="text-sm text-gray-600">Coding dasar, pemahaman AI awal, membentuk siswa menjadi inovator bukan hanya konsumen.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-800 text-white p-6 rounded-2xl text-center">
+                            <i class="fas fa-quote-left text-3xl text-gray-500 mb-2 opacity-50"></i>
+                            <p class="italic font-medium">"Literasi digital menjadi pondasi strategis... mendukung penalaran ilmiah dan berpikir kritis."</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <section id="quiz" class="w-full hidden-section slide-up">
+            <div class="bg-white rounded-3xl shadow-xl p-8 max-w-4xl mx-auto text-center border-t-8 border-indigo-500">
+                <h2 class="text-3xl font-bold text-gray-800 mb-2"><i class="fas fa-gamepad text-indigo-500"></i> Area Bermain & Asesmen Tengah</h2>
+                <p class="text-gray-500 mb-8">Pilih mini-game berdasarkan sub-materi yang telah dipelajari.</p>
+
+                <!-- Game Selector -->
+                <div class="flex justify-center gap-4 mb-8" id="game-selector">
+                    <button onclick="initGame1()" class="bg-blue-100 text-blue-700 font-bold py-2 px-4 rounded-lg hover:bg-blue-200 focus:ring focus:ring-blue-300">Game 1: Tebak Fungsi (PID)</button>
+                    <button onclick="initGame2()" class="bg-green-100 text-green-700 font-bold py-2 px-4 rounded-lg hover:bg-green-200 focus:ring focus:ring-green-300">Game 2: Mitos/Fakta Perawatan</button>
+                </div>
+
+                <!-- Game Container -->
+                <div id="game-container" class="bg-gray-50 border-2 border-dashed border-gray-300 rounded-2xl p-6 min-h-[300px] flex flex-col justify-center items-center relative overflow-hidden">
+                    <!-- Dynamic Game Content Here -->
+                    <p class="text-gray-400">Silakan pilih game di atas untuk memulai.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="posttest" class="w-full hidden-section slide-up">
+            <div class="bg-white rounded-3xl shadow-xl p-8 max-w-3xl mx-auto border-t-8 border-yellow-500">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold text-gray-800"><i class="fas fa-award text-yellow-500"></i> Asesmen Akhir (Post-Test)</h2>
+                    <p class="text-gray-500 mt-2">Uji pemahaman akhir Anda. Nilai minimal kelulusan adalah 80.</p>
+                </div>
+                
+                <div id="posttest-container" class="space-y-8">
+                    <!-- Pertanyaan Post Test -->
+                </div>
+
+                <div id="posttest-result" class="hidden text-center bg-gray-50 p-8 rounded-2xl mt-6 border">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-2">Hasil Evaluasi</h3>
+                    <div class="text-6xl font-black text-blue-600 mb-4" id="final-score">0</div>
+                    <p id="final-message" class="text-lg font-medium text-gray-700"></p>
+                    
+                    <div id="ai-feedback-container" class="mt-4 p-4 bg-indigo-50 border border-indigo-100 rounded-xl text-left hidden">
+                        <div class="flex items-start gap-3">
+                            <div class="bg-indigo-500 text-white p-2 rounded-full mt-1"><i class="fas fa-robot"></i></div>
+                            <div>
+                                <h4 class="font-semibold text-indigo-800 mb-1">Catatan Asisten AI:</h4>
+                                <p id="ai-feedback-text" class="text-sm text-gray-700 italic">Sedang menyusun feedback...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="showSection('beranda')" class="mt-6 bg-blue-600 text-white px-6 py-2 rounded-full hover:bg-blue-700">Kembali ke Beranda</button>
+                </div>
+
+                <div class="mt-8 text-center" id="btn-submit-posttest">
+                    <button onclick="submitPostTest()" class="bg-yellow-500 text-blue-900 font-bold py-3 px-10 rounded-full shadow-lg hover:bg-yellow-400 transform transition hover:scale-105">
+                        Selesaikan Evaluasi <i class="fas fa-check-circle ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- AI Chatbot Toggle Button -->
+    <div id="ai-chatbot-toggle" onclick="toggleChatbot()">
+        <i class="fas fa-comment-dots" id="toggle-icon"></i>
+    </div>
+
+    <!-- AI Chatbot Window -->
+    <div id="ai-chatbot-container" class="minimized flex flex-col h-[450px]">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-4 flex justify-between items-center rounded-t-xl">
+            <div class="flex items-center gap-2">
+                <i class="fas fa-robot text-2xl"></i>
+                <div>
+                    <h3 class="font-bold text-sm">Asisten LitNum AI</h3>
+                    <p class="text-xs text-blue-200">Tanya seputar materi</p>
+                </div>
+            </div>
+            <button onclick="toggleChatbot()" class="text-white hover:text-gray-200 focus:outline-none">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <!-- Chat History -->
+        <div id="chat-history" class="flex-grow p-4 overflow-y-auto bg-gray-50 flex flex-col gap-2">
+            <div class="chat-message ai">
+                Halo! Saya Asisten AI. Ada yang bisa saya bantu jelaskan tentang Perangkat Digital, Papan Interaktif (PID), atau Integrasi Pembelajaran?
+            </div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="p-3 bg-white border-t border-gray-200 rounded-b-xl flex gap-2 items-center">
+            <input type="text" id="chat-input" placeholder="Ketik pertanyaan Anda..." class="flex-grow bg-gray-100 border-none rounded-full px-4 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none" onkeypress="handleChatKeyPress(event)">
+            <button onclick="sendChatMessage()" class="bg-blue-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-blue-700 transition">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <footer class="bg-gray-800 text-gray-400 py-6 text-center text-sm">
+        <p>&copy; 2026 Simulasi MPI Digitalisasi Pembelajaran LitNum. Dibuat berdasarkan panduan Bimtek.</p>
+    </footer>
+
+    <script>
+        // Custom Swal Fallback to prevent ReferenceError if CDN fails to load
+        window.Swal = window.Swal || {
+            fire: function(arg1, arg2, arg3) {
+                return new Promise((resolve) => {
+                    let options = {};
+                    if (typeof arg1 === 'object') {
+                        options = arg1;
+                    } else {
+                        options = { title: arg1, text: arg2, icon: arg3 };
+                    }
+
+                    const modalOverlay = document.createElement('div');
+                    modalOverlay.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[10000] opacity-0 transition-opacity duration-300';
+                    
+                    let iconHtml = '';
+                    if (options.icon === 'warning') iconHtml = '<i class="fas fa-exclamation-triangle text-5xl text-yellow-500 mb-4 animate-bounce"></i>';
+                    else if (options.icon === 'error') iconHtml = '<i class="fas fa-times-circle text-5xl text-red-500 mb-4 animate-bounce"></i>';
+                    else if (options.icon === 'success') iconHtml = '<i class="fas fa-check-circle text-5xl text-green-500 mb-4 animate-bounce"></i>';
+                    else if (options.icon === 'info') iconHtml = '<i class="fas fa-info-circle text-5xl text-blue-500 mb-4 animate-bounce"></i>';
+
+                    const btnColorStr = options.confirmButtonColor ? `background-color: ${options.confirmButtonColor};` : '';
+                    const defaultBtnClass = !options.confirmButtonColor ? 'bg-blue-600 hover:bg-blue-700' : '';
+
+                    modalOverlay.innerHTML = `
+                        <div class="bg-white rounded-3xl shadow-2xl p-8 max-w-sm w-full mx-4 transform scale-95 transition-transform duration-300 text-center flex flex-col items-center">
+                            ${iconHtml}
+                            <h3 class="text-2xl font-bold text-gray-800 mb-2">${options.title || ''}</h3>
+                            ${options.text ? `<p class="text-gray-600 mb-6">${options.text}</p>` : ''}
+                            ${options.showConfirmButton !== false ? `<button id="swal-btn" style="${btnColorStr}" class="text-white font-bold py-2 px-8 rounded-full transition-all hover:scale-105 shadow-md w-full ${defaultBtnClass}">${options.confirmButtonText || 'OK'}</button>` : ''}
+                        </div>
+                    `;
+
+                    document.body.appendChild(modalOverlay);
+
+                    // Trigger animations
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => {
+                            modalOverlay.classList.remove('opacity-0');
+                            modalOverlay.querySelector('div').classList.remove('scale-95');
+                        });
+                    });
+
+                    const close = () => {
+                        modalOverlay.classList.add('opacity-0');
+                        modalOverlay.querySelector('div').classList.add('scale-95');
+                        setTimeout(() => {
+                            if(document.body.contains(modalOverlay)) modalOverlay.remove();
+                            resolve({ isConfirmed: true });
+                        }, 300);
+                    };
+
+                    if (options.showConfirmButton !== false) {
+                        const btn = modalOverlay.querySelector('#swal-btn');
+                        if (btn) btn.addEventListener('click', close);
+                    } 
+                    
+                    if (options.timer) {
+                        setTimeout(close, options.timer);
+                    }
+                });
+            }
+        };
+
+        const GEMINI_API_KEY = ""; // Kept empty as per instructions for dynamic injection
+        const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${GEMINI_API_KEY}`;
+        
+        // Chatbot State
+        let isChatOpen = false;
+        let chatHistoryData = [];
+
+        // System Instruction for the Chatbot
+        const chatbotSystemInstruction = `Anda adalah Asisten AI untuk aplikasi "Media Pembelajaran Interaktif (MPI): Pengenalan Perangkat Digital Sekolah".
+Tugas Anda adalah membantu guru dan peserta pelatihan memahami materi tentang:
+1. Papan Interaktif Digital (PID) / Interactive Flat Panel (IFP).
+2. Pengoperasian dasar laptop dan perangkat penyimpanan (HDD/SSD).
+3. Perawatan perangkat keras dan pemecahan masalah (troubleshooting) dasar.
+4. Integrasi perangkat digital untuk mendukung Literasi dan Numerasi (LitNum) di sekolah.
+
+Aturan Anda:
+- Jawablah menggunakan bahasa Indonesia yang baik, sopan, namun tetap kasual dan mudah dipahami.
+- Berikan jawaban yang singkat, padat, dan langsung menjawab pertanyaan (maksimal 2-3 paragraf pendek).
+- Jika ditanya sesuatu di luar konteks perangkat digital sekolah atau pendidikan, tolak dengan sopan dan arahkan kembali ke topik pembelajaran.
+- Selalu berikan dorongan positif kepada pengguna.`;
+
+        // Wait helper for exponential backoff (though simple fetch is usually fine for chat)
+        const delay = ms => new Promise(res => setTimeout(res, ms));
+
+        // Function to call Gemini API for Chat
+        async function callGeminiChatAPI(userMessage) {
+            try {
+                // Prepare contents including history for context
+                const contents = [];
+                chatHistoryData.forEach(turn => {
+                    contents.push({ role: turn.role, parts: [{ text: turn.text }] });
+                });
+                
+                // Add the new user message
+                contents.push({ role: "user", parts: [{ text: userMessage }] });
+
+                const payload = {
+                    contents: contents,
+                    systemInstruction: { parts: [{ text: chatbotSystemInstruction }] }
+                };
+
+                const response = await fetch(GEMINI_API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                
+                if (result.candidates && result.candidates.length > 0 && result.candidates[0].content) {
+                    const aiResponseText = result.candidates[0].content.parts[0].text;
+                    // Save to internal history
+                    chatHistoryData.push({ role: "user", text: userMessage });
+                    chatHistoryData.push({ role: "model", text: aiResponseText });
+                    return aiResponseText;
+                } else {
+                    throw new Error("Struktur respons API tidak valid");
+                }
+            } catch (error) {
+                console.error("Error calling Gemini API:", error);
+                return "Maaf, saya sedang mengalami gangguan koneksi. Silakan coba tanyakan lagi nanti ya.";
+            }
+        }
+
+        // Function to call Gemini API for Post-Test Feedback
+        async function generateFeedbackGemini(score) {
+            try {
+                const prompt = `Seorang peserta pelatihan baru saja menyelesaikan evaluasi akhir tentang Pengenalan Perangkat Digital Sekolah. Mereka mendapatkan nilai ${score} dari 100. (Nilai kelulusan adalah 80).
+Tolong berikan pesan umpan balik (feedback) sebanyak 2 kalimat dalam bahasa Indonesia.
+Jika nilainya 80 ke atas: Berikan ucapan selamat yang antusias dan dorong mereka untuk mengimplementasikan ilmunya di kelas.
+Jika nilainya di bawah 80: Berikan kata-kata penyemangat, jangan menghakimi, dan sarankan mereka untuk mengulang kembali materi yang ada di aplikasi.`;
+
+                const payload = {
+                    contents: [{ parts: [{ text: prompt }] }]
+                };
+
+                const response = await fetch(GEMINI_API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                if (result.candidates && result.candidates.length > 0) {
+                    return result.candidates[0].content.parts[0].text;
+                }
+                return null;
+            } catch (error) {
+                console.error("Error generating feedback:", error);
+                return null;
+            }
+        }
+
+        function toggleChatbot() {
+            const container = document.getElementById('ai-chatbot-container');
+            const toggleBtn = document.getElementById('ai-chatbot-toggle');
+            const icon = document.getElementById('toggle-icon');
+
+            isChatOpen = !isChatOpen;
+
+            if (isChatOpen) {
+                container.classList.remove('minimized');
+                toggleBtn.classList.add('open');
+                icon.classList.remove('fa-comment-dots');
+                icon.classList.add('fa-times');
+                document.getElementById('chat-input').focus();
+            } else {
+                container.classList.add('minimized');
+                toggleBtn.classList.remove('open');
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-comment-dots');
+            }
+        }
+
+        function handleChatKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendChatMessage();
+            }
+        }
+
+        function appendMessage(text, sender) {
+            const history = document.getElementById('chat-history');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `chat-message ${sender}`;
+            
+            // Basic formatting for Gemini output (bolding)
+            let formattedText = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            
+            msgDiv.innerHTML = formattedText;
+            history.appendChild(msgDiv);
+            history.scrollTop = history.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const history = document.getElementById('chat-history');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'chat-message ai flex items-center h-10';
+            typingDiv.id = 'typing-indicator';
+            typingDiv.innerHTML = '<div class="typing-indicator"><span></span><span></span><span></span></div>';
+            history.appendChild(typingDiv);
+            history.scrollTop = history.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const indicator = document.getElementById('typing-indicator');
+            if (indicator) {
+                indicator.remove();
+            }
+        }
+
+        async function sendChatMessage() {
+            const inputEl = document.getElementById('chat-input');
+            const message = inputEl.value.trim();
+
+            if (!message) return;
+
+            // 1. Show user message
+            appendMessage(message, 'user');
+            inputEl.value = '';
+            inputEl.disabled = true;
+
+            // 2. Show typing indicator
+            showTypingIndicator();
+
+            // 3. Call API
+            const response = await callGeminiChatAPI(message);
+
+            // 4. Remove indicator and show response
+            removeTypingIndicator();
+            appendMessage(response, 'ai');
+            
+            inputEl.disabled = false;
+            inputEl.focus();
+        }
+
+        // State Management
+        let preTestDone = false;
+        let currentGameIndex = 0;
+        let gameScore = 0;
+
+        // Data Pre-Test
+        const pretestData = [
+            { q: "Apa kepanjangan dari PID dalam konteks sekolah digital?", options: ["Pusat Informasi Digital", "Papan Interaktif Digital", "Perangkat Internet Dasar", "Papan Informasi Daring"], a: 1 },
+            { q: "Perangkat lunak apa yang menjadi dasar sistem operasi pada mayoritas PID modern?", options: ["Windows 95", "Linux Ubuntu", "Android", "Mac OS"], a: 2 },
+            { q: "Apa bahan terbaik untuk membersihkan layar perangkat digital?", options: ["Tisu basah beralkohol", "Kain Microfiber", "Spons cuci piring", "Kain katun basah"], a: 1 }
+        ];
+
+        // Data Post-Test
+        const posttestData = [
+            { q: "Mengapa penting tidak mencabut kabel listrik langsung saat mematikan PID?", options: ["Agar tagihan listrik murah", "Karena sistem butuh waktu shutdown untuk mencegah kerusakan software/hardware", "Untuk mempercepat proses booting selanjutnya", "Agar layar tidak retak"], a: 1 },
+            { q: "Jika fitur Screen Mirroring dari HP ke PID tidak berfungsi, langkah pertama yang dicek adalah:", options: ["Mengganti HP baru", "Mengecek apakah HP dan PID berada di jaringan WiFi yang sama", "Mereset pabrik PID", "Membongkar antena WiFi PID"], a: 1 },
+            { q: "Manakah dari berikut ini yang BUKAN praktik keamanan operasional?", options: ["Menetapkan kata sandi kuat", "Menyebarkan password admin ke seluruh siswa", "Memperbarui software rutin", "Membatasi hak akses pengguna"], a: 1 },
+            { q: "Bagaimana integrasi teknologi membantu Numerasi?", options: ["Dengan membaca e-book cerita", "Melalui simulasi interaktif dan visualisasi data kompleks", "Dengan mengetik di Microsoft Word", "Hanya untuk menonton film"], a: 1 },
+            { q: "Dalam perawatan hardware, fitur 'Low Blue Light' pada PID berfungsi untuk?", options: ["Menghemat listrik", "Melindungi mata pengguna dari paparan cahaya biru", "Mencerahkan warna gambar", "Mendinginkan mesin"], a: 1 }
+        ];
+
+        // Data Game 1
+        const game1Data = [
+            { img: "fas fa-hand-pointer text-blue-500", desc: "Fitur untuk menulis, menggambar, dan menghapus di PID.", ans: "Layar Sentuh (Touchscreen)", options: ["Layar Sentuh (Touchscreen)", "Keyboard Fisik", "Mouse Wireless"] },
+            { img: "fas fa-wifi text-red-500", desc: "Berbagi tampilan layar laptop ke PID tanpa menggunakan kabel HDMI.", ans: "Screen Mirroring / Wireless Share", options: ["Bluetooth", "Screen Mirroring / Wireless Share", "Kabel LAN"] },
+            { img: "fas fa-eye-slash text-purple-500", desc: "Fitur untuk mengurangi kelelahan mata saat menatap layar PID lama.", ans: "Low Blue Light", options: ["Dark Mode", "High Brightness", "Low Blue Light"] }
+        ];
+
+        // Data Game 2 (True/False)
+        const game2Data = [
+            { statement: "Kita boleh menggunakan cairan pembersih kaca beramonia untuk layar PID.", ans: false, reason: "Salah! Amonia dan alkohol keras dapat merusak lapisan pelindung layar." },
+            { statement: "Gunakan 'Safely Remove' sebelum mencabut Hardisk Eksternal.", ans: true, reason: "Benar! Mencegah korupsi data pada penyimpanan eksternal." },
+            { statement: "CCTV adalah bentuk keamanan teknis/fisik perangkat digital.", ans: true, reason: "Benar! CCTV memantau fisik ruangan penyimpanan." },
+            { statement: "Jika PID hang/lag, langsung cabut kabel dari stop kontak.", ans: false, reason: "Salah! Harus shutdown lewat sistem agar komponen tidak rusak/korsleting." }
+        ];
+
+        function initGame1() {
+            currentGameIndex = 0;
+            gameScore = 0;
+            renderGame1();
+        }
+
+        function renderGame1() {
+            const container = document.getElementById('game-container');
+            if (currentGameIndex >= game1Data.length) {
+                endGame("Tebak Fungsi Selesai!", `Anda berhasil menebak ${gameScore} dari ${game1Data.length} dengan benar.`);
+                return;
+            }
+            
+            const q = game1Data[currentGameIndex];
+            let optionsHtml = '';
+            q.options.forEach(opt => {
+                optionsHtml += `<button onclick="checkAnswer1('${opt}')" class="bg-white border-2 border-blue-500 text-blue-700 font-semibold py-2 px-4 rounded-lg hover:bg-blue-50 w-full text-left transition-colors">${opt}</button>`;
+            });
+
+            container.innerHTML = `
+                <div class="w-full max-w-md w-full fade-in">
+                    <div class="text-center mb-6">
+                        <span class="text-sm font-bold text-gray-400 uppercase tracking-wider">Pertanyaan ${currentGameIndex + 1} / ${game1Data.length}</span>
+                        <div class="text-6xl mt-4 mb-4"><i class="${q.img}"></i></div>
+                        <p class="text-lg font-medium text-gray-800">${q.desc}</p>
+                    </div>
+                    <div class="space-y-3">
+                        ${optionsHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        function checkAnswer1(answer) {
+            const q = game1Data[currentGameIndex];
+            if (answer === q.ans) {
+                gameScore++;
+                Swal.fire({
+                    title: 'Tepat Sekali!',
+                    icon: 'success',
+                    timer: 1500,
+                    showConfirmButton: false
+                }).then(() => {
+                    currentGameIndex++;
+                    renderGame1();
+                });
+            } else {
+                Swal.fire({
+                    title: 'Kurang Tepat',
+                    text: `Jawaban yang benar adalah: ${q.ans}`,
+                    icon: 'error',
+                    confirmButtonText: 'Lanjut'
+                }).then(() => {
+                    currentGameIndex++;
+                    renderGame1();
+                });
+            }
+        }
+
+        function initGame2() {
+            currentGameIndex = 0;
+            gameScore = 0;
+            renderGame2();
+        }
+
+        function renderGame2() {
+            const container = document.getElementById('game-container');
+            if (currentGameIndex >= game2Data.length) {
+                endGame("Mitos/Fakta Selesai!", `Skor Anda: ${gameScore} dari ${game2Data.length}`);
+                return;
+            }
+            
+            const q = game2Data[currentGameIndex];
+            container.innerHTML = `
+                <div class="w-full max-w-md w-full fade-in text-center">
+                    <span class="text-sm font-bold text-gray-400 uppercase tracking-wider">Mitos atau Fakta? (${currentGameIndex + 1} / ${game2Data.length})</span>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mt-4 mb-6">
+                        <p class="text-xl font-medium text-gray-800">"${q.statement}"</p>
+                    </div>
+                    <div class="flex justify-center gap-4">
+                        <button onclick="checkAnswer2(true)" class="flex-1 bg-green-500 text-white font-bold py-3 px-4 rounded-xl hover:bg-green-600 shadow-md transform transition hover:scale-105"><i class="fas fa-check-circle mr-2"></i> Fakta</button>
+                        <button onclick="checkAnswer2(false)" class="flex-1 bg-red-500 text-white font-bold py-3 px-4 rounded-xl hover:bg-red-600 shadow-md transform transition hover:scale-105"><i class="fas fa-times-circle mr-2"></i> Mitos</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function checkAnswer2(answer) {
+            const q = game2Data[currentGameIndex];
+            const isCorrect = (answer === q.ans);
+            if (isCorrect) gameScore++;
+
+            Swal.fire({
+                title: isCorrect ? 'Benar!' : 'Salah!',
+                text: q.reason,
+                icon: isCorrect ? 'success' : 'error',
+                confirmButtonText: 'Lanjut'
+            }).then(() => {
+                currentGameIndex++;
+                renderGame2();
+            });
+        }
+
+        // Fungsi Render Pre-test
+        function renderPreTest() {
+            const container = document.getElementById('pretest-container');
+            container.innerHTML = '';
+            pretestData.forEach((item, index) => {
+                let html = `
+                <div class="bg-gray-50 p-6 rounded-xl border border-gray-200">
+                    <p class="font-bold text-lg mb-4 text-gray-800">${index + 1}. ${item.q}</p>
+                    <div class="space-y-3">`;
+                item.options.forEach((opt, oIndex) => {
+                    html += `
+                        <label class="flex items-center p-3 border rounded-lg bg-white cursor-pointer hover:bg-blue-50 transition">
+                            <input type="radio" name="preq${index}" value="${oIndex}" class="form-radio h-5 w-5 text-blue-600">
+                            <span class="ml-3 text-gray-700">${opt}</span>
+                        </label>`;
+                });
+                html += `</div></div>`;
+                container.innerHTML += html;
+            });
+        }
+
+        // Fungsi Render Post-test
+        function renderPostTest() {
+            const container = document.getElementById('posttest-container');
+            container.innerHTML = '';
+            posttestData.forEach((item, index) => {
+                let html = `
+                <div class="bg-gray-50 p-6 rounded-xl border border-gray-200">
+                    <p class="font-bold text-lg mb-4 text-gray-800">${index + 1}. ${item.q}</p>
+                    <div class="grid md:grid-cols-2 gap-3">`;
+                item.options.forEach((opt, oIndex) => {
+                    html += `
+                        <label class="flex items-start p-3 border rounded-lg bg-white cursor-pointer hover:bg-yellow-50 transition">
+                            <input type="radio" name="postq${index}" value="${oIndex}" class="form-radio h-5 w-5 text-yellow-500 mt-1">
+                            <span class="ml-3 text-sm text-gray-700">${opt}</span>
+                        </label>`;
+                });
+                html += `</div></div>`;
+                container.innerHTML += html;
+            });
+        }
+
+        // Navigasi Seksi
+        function showSection(id) {
+            ['beranda', 'pretest', 'materi', 'quiz', 'posttest'].forEach(sec => {
+                document.getElementById(sec).classList.add('hidden-section');
+            });
+            const el = document.getElementById(id);
+            el.classList.remove('hidden-section');
+            
+            // Re-trigger animation
+            el.classList.remove('slide-up');
+            void el.offsetWidth; // trigger reflow
+            el.classList.add('slide-up');
+        }
+
+        function checkPreTestBeforeMateri() {
+            if(!preTestDone) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Oops...',
+                    text: 'Silakan kerjakan Asesmen Awal (Pre-Test) terlebih dahulu sebelum mengakses Materi!',
+                    confirmButtonColor: '#2563eb'
+                }).then(() => {
+                    showSection('pretest');
+                });
+            } else {
+                showSection('materi');
+            }
+        }
+
+        // Navigasi Materi Internal
+        function changeMateri(id) {
+            ['materi-1', 'materi-2', 'materi-3'].forEach(m => {
+                document.getElementById(m).classList.add('hidden-section');
+            });
+            [1, 2, 3].forEach(n => {
+                document.getElementById('btn-mat-'+n).classList.remove('bg-blue-50', 'text-blue-700', 'font-semibold');
+                document.getElementById('btn-mat-'+n).classList.add('text-gray-600');
+            });
+            
+            document.getElementById('materi-' + id).classList.remove('hidden-section');
+            document.getElementById('btn-mat-' + id).classList.add('bg-blue-50', 'text-blue-700', 'font-semibold');
+            document.getElementById('btn-mat-' + id).classList.remove('text-gray-600');
+        }
+
+        // Action Buttons
+        function submitPreTest() {
+            // Validasi apakah diisi semua
+            let allFilled = true;
+            for(let i=0; i<pretestData.length; i++) {
+                if(!document.querySelector(`input[name="preq${i}"]:checked`)) {
+                    allFilled = false; break;
+                }
+            }
+
+            if(!allFilled) {
+                Swal.fire('Perhatian', 'Harap isi semua pertanyaan pre-test', 'info');
+                return;
+            }
+
+            Swal.fire({
+                title: 'Bagus Sekali!',
+                text: 'Asesmen awal selesai. Mari kita mulai belajar!',
+                icon: 'success',
+                confirmButtonColor: '#2563eb'
+            }).then(() => {
+                preTestDone = true;
+                showSection('materi');
+                changeMateri(1);
+            });
+        }
+
+        function submitPostTest() {
+            let score = 0;
+            let allFilled = true;
+            for(let i=0; i<posttestData.length; i++) {
+                const selected = document.querySelector(`input[name="postq${i}"]:checked`);
+                if(!selected) {
+                    allFilled = false; break;
+                }
+                if(parseInt(selected.value) === posttestData[i].a) {
+                    score += 20; // 5 questions * 20 = 100
+                }
+            }
+
+            if(!allFilled) {
+                Swal.fire('Perhatian', 'Harap isi semua pertanyaan', 'info');
+                return;
+            }
+
+            document.getElementById('posttest-container').classList.add('hidden');
+            document.getElementById('btn-submit-posttest').classList.add('hidden');
+            document.getElementById('posttest-result').classList.remove('hidden');
+            
+            const scoreEl = document.getElementById('final-score');
+            const msgEl = document.getElementById('final-message');
+            const aiFeedbackContainer = document.getElementById('ai-feedback-container');
+            const aiFeedbackText = document.getElementById('ai-feedback-text');
+            
+            scoreEl.innerText = score;
+            if(score >= 80) {
+                scoreEl.className = "text-6xl font-black text-green-500 mb-4";
+                msgEl.innerText = "Luar Biasa! Anda telah menguasai materi Pengoperasian Perangkat Digital.";
+                if(typeof confetti === 'function') confetti();
+                Swal.fire('Selamat!', 'Anda lulus asesmen dengan sangat baik.', 'success');
+            } else {
+                scoreEl.className = "text-6xl font-black text-red-500 mb-4";
+                msgEl.innerText = "Jangan menyerah, silakan pelajari kembali materi dan coba lagi.";
+            }
+
+            // Fetch AI Feedback
+            aiFeedbackContainer.classList.remove('hidden');
+            aiFeedbackText.innerHTML = '<span class="animate-pulse">AI sedang menganalisis hasil Anda...</span>';
+            
+            generateFeedbackGemini(score).then(feedback => {
+                if(feedback) {
+                    aiFeedbackText.innerText = feedback;
+                } else {
+                    aiFeedbackContainer.classList.add('hidden'); // Hide if failed
+                }
+            });
+        }
+
+        function endGame(title, text) {
+            document.getElementById('game-container').innerHTML = `
+                <div class="text-center fade-in">
+                    <i class="fas fa-trophy text-6xl text-yellow-400 mb-4 animate-bounce"></i>
+                    <h3 class="text-2xl font-bold text-gray-800">${title}</h3>
+                    <p class="text-lg text-gray-600 mt-2">${text}</p>
+                    <button onclick="showSection('materi')" class="mt-6 bg-gray-200 text-gray-800 font-semibold py-2 px-6 rounded-full hover:bg-gray-300">Kembali ke Materi</button>
+                </div>
+            `;
+        }
+
+        // Initialize App
+        window.onload = function() {
+            renderPreTest();
+            renderPostTest();
+        };
+
+    </script>
+</body>
+</html>
